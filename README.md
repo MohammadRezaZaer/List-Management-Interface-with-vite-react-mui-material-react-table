@@ -1,73 +1,58 @@
-# React + TypeScript + Vite
+# List Management Interface
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + TypeScript application for managing a list of items, with Create, Read, Update, and Delete (CRUD) functionality. Built with **Material React Table**, **React Query**, and **MUI** components.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+* **List View**
 
-## React Compiler
+    * Display a list of items with `Created At`, `Title`, and `Subtitle`.
+    * Edit and Delete actions for each item.
+    * `Created At` displayed as **relative time** (e.g., "3 hr ago").
+* **Create Modal**
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+    * Add a new item with a modal form.
+    * Automatically sets `Created At` timestamp.
+    * Validation for required fields.
+* **Edit Modal**
 
-## Expanding the ESLint configuration
+    * Edit existing item with modal pre-filled with current data.
+    * Validation for required fields.
+* **Delete Functionality**
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+    * Confirm before deleting an item.
+* **Optimistic Updates**
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+    * Immediate UI updates using React Query.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Tech Stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+* **React** (functional components + hooks)
+* **TypeScript**
+* **Material UI (MUI)**
+* **Material React Table**
+* **React Query**
+* **Tailwind / CSS** optional for further styling
+
+## Future Improvements
+
+* Persist data to a real backend API.
+* Add pagination or infinite scroll for large datasets.
+* Add search/filter functionality.
+
+## License
+
+MIT MRZZRM © 2025
+
+## What I did overly
 ```
+feat: Refactor List Management Table with relative timestamps
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Refactored columns for DRY code (title/subtitle mapping)
+- Added validation for title and subtitle fields
+- CRUD implemented using React Query with optimistic updates
+- Created At column now displays human-friendly relative time (e.g., "3 hr ago")
+- Modals for create/edit integrated using Material React Table
+- Row actions (Edit/Delete) with confirmation dialog for delete
+- Top toolbar includes "Create New Item" button
 ```
