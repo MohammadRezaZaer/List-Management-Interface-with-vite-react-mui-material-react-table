@@ -64,7 +64,7 @@ export const Example = () => {
         onMutate: (newItem: Item) =>
             queryClient.setQueryData(['items'], (prev: Item[] | undefined) => [
                 ...(prev || []),
-                { ...newItem, id: (Math.random() + 1).toString(36).substring(7) },
+                { ...newItem, id: (Math.random() + 1).toString(36).substring(7),createdAt: new Date().toISOString() },
             ]),
     });
 
