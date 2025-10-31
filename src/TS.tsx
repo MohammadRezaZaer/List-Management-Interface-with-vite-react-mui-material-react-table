@@ -39,7 +39,28 @@ export const Example = () => {
         () =>
             [
                 { accessorKey: 'id', header: 'Id', enableEditing: false, size: 80 },
-                { accessorKey: 'createdAt', header: 'createdAt', enableEditing: false, size: 80 },
+                {
+                    accessorKey: 'createdAt',
+                    header: 'Created At',
+                    enableEditing: false,
+                    size: 150,
+                    Cell: ({ cell }) => {
+                        const date = new Date(cell.getValue<string>());
+                        if (isNaN(date.getTime())) return '-';
+
+                        const now = new Date();
+                        const diffMs = now.getTime() - date.getTime();
+                        const diffSeconds = Math.floor(diffMs / 1000);
+                        const diffMinutes = Math.floor(diffSeconds / 60);
+                        const diffHours = Math.floor(diffMinutes / 60);
+                        const diffDays = Math.floor(diffHours / 24);
+
+                        if (diffSeconds < 60) return `${diffSeconds} sec ago`;
+                        if (diffMinutes < 60) return `${diffMinutes} min ago`;
+                        if (diffHours < 24) return `${diffHours} hr ago`;
+                        return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+                    },
+                },
                 ...['title', 'subtitle'].map((key) => ({
                     accessorKey: key,
                     header: key.replace(/^\w/, (c) => c.toUpperCase()),
