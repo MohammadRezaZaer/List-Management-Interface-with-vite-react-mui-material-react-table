@@ -4,7 +4,6 @@ import {
     MRT_EditActionButtons,
     type MRT_ColumnDef,
     type MRT_Row,
-    type MRT_TableOptions,
     useMaterialReactTable,
 } from 'material-react-table';
 import {
@@ -17,28 +16,31 @@ import {
     Tooltip,
 } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type User, fakeData, usStates } from './makeData';
+import { fakeData, type Item} from './makeData';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 
+
+
 export const Example = () => {
+
+
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
     /** -------------------- Validation -------------------- **/
-    const validateUser = (user: User) => ({
-        firstName: !user.firstName ? 'First Name is required' : '',
-        lastName: !user.lastName ? 'Last Name is required' : '',
-        email: !/^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(user.email)
-            ? 'Incorrect Email Format'
-            : '',
+    const validateItem = (item: Item) => ({
+        firstName: !item.title ? 'Title is required' : '',
+        lastName: !item.subtitle ? 'Subtitle is required' : '',
+
     });
 
     /** -------------------- Columns -------------------- **/
-    const columns = useMemo<MRT_ColumnDef<User>[]>(
+    const columns = useMemo<MRT_ColumnDef<Item>[]>(
         () =>
             [
                 { accessorKey: 'id', header: 'Id', enableEditing: false, size: 80 },
-                ...['firstName', 'lastName', 'email'].map((key) => ({
+                { accessorKey: 'createdAt', header: 'createdAt', enableEditing: false, size: 80 },
+                ...['title', 'subtitle'].map((key) => ({
                     accessorKey: key,
                     header: key.replace(/^\w/, (c) => c.toUpperCase()),
                     muiEditTextFieldProps: {
@@ -46,17 +48,11 @@ export const Example = () => {
                         error: !!validationErrors[key],
                         helperText: validationErrors[key],
                         onFocus: () => setValidationErrors((prev) => ({ ...prev, [key]: '' })),
-                        ...(key === 'email' && { type: 'email' }),
+
                     },
                 })),
-                {
-                    accessorKey: 'state',
-                    header: 'State',
-                    editVariant: 'select',
-                    editSelectOptions: usStates,
-                    muiEditTextFieldProps: { select: true, error: !!validationErrors.state, helperText: validationErrors.state },
-                },
-            ] as MRT_ColumnDef<User>[],
+
+            ] as MRT_ColumnDef<Item>[],
         [validationErrors],
     );
 
@@ -64,31 +60,31 @@ export const Example = () => {
     const queryClient = useQueryClient();
 
     const createMutation = useMutation({
-        mutationFn: async (user: User) => new Promise((res) => setTimeout(res, 1000)),
-        onMutate: (newUser: User) =>
-            queryClient.setQueryData(['users'], (prev: User[] | undefined) => [
+        mutationFn: async (item: Item) => new Promise((res) => setTimeout(res, 1000)),
+        onMutate: (newItem: Item) =>
+            queryClient.setQueryData(['items'], (prev: Item[] | undefined) => [
                 ...(prev || []),
-                { ...newUser, id: (Math.random() + 1).toString(36).substring(7) },
+                { ...newItem, id: (Math.random() + 1).toString(36).substring(7) },
             ]),
     });
 
     const updateMutation = useMutation({
-        mutationFn: async (user: User) => new Promise((res) => setTimeout(res, 1000)),
-        onMutate: (updatedUser: User) =>
-            queryClient.setQueryData(['users'], (prev: User[] | undefined) =>
-                prev?.map((user) => (user.id === updatedUser.id ? updatedUser : user)),
+        mutationFn: async (item: Item) => new Promise((res) => setTimeout(res, 1000)),
+        onMutate: (updatedItem: Item) =>
+            queryClient.setQueryData(['items'], (prev: Item[] | undefined) =>
+                prev?.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
             ),
     });
 
     const deleteMutation = useMutation({
         mutationFn: async (id: string) => new Promise((res) => setTimeout(res, 1000)),
         onMutate: (id: string) =>
-            queryClient.setQueryData(['users'], (prev: User[] | undefined) => prev?.filter((u) => u.id !== id)),
+            queryClient.setQueryData(['items'], (prev: Item[] | undefined) => prev?.filter((u) => u.id !== id)),
     });
 
-    const { data: users = [], isError, isLoading, isFetching } = useQuery<User[]>({
-        queryKey: ['users'],
-        queryFn: async () => new Promise<User[]>((res) => setTimeout(() => res(fakeData), 1000)),
+    const { data: items = [], isError, isLoading, isFetching } = useQuery<Item[]>({
+        queryKey: ['items'],
+        queryFn: async () => new Promise<Item[]>((res) => setTimeout(() => res(fakeData), 1000)),
         refetchOnWindowFocus: false,
     });
 
@@ -98,11 +94,11 @@ export const Example = () => {
                                      table,
                                      mutation,
                                  }: {
-        values: User;
+        values: Item;
         table: any;
         mutation: typeof createMutation | typeof updateMutation;
     }) => {
-        const errors = validateUser(values);
+        const errors = validateItem(values);
         if (Object.values(errors).some(Boolean)) {
             setValidationErrors(errors);
             return;
@@ -113,8 +109,8 @@ export const Example = () => {
         table.setCreatingRow(null);
     };
 
-    const handleDeleteRow = (row: MRT_Row<User>) => {
-        if (window.confirm('Are you sure you want to delete this user?')) {
+    const handleDeleteRow = (row: MRT_Row<Item>) => {
+        if (window.confirm('Are you sure you want to delete this item?')) {
             deleteMutation.mutate(row.original.id);
         }
     };
@@ -122,7 +118,7 @@ export const Example = () => {
     /** -------------------- Table -------------------- **/
     const table = useMaterialReactTable({
         columns,
-        data: users,
+        data: items,
         enableEditing: true,
         createDisplayMode: 'modal',
         editDisplayMode: 'modal',
@@ -137,7 +133,7 @@ export const Example = () => {
         onEditingRowCancel: () => setValidationErrors({}),
         renderCreateRowDialogContent: ({ table, row, internalEditComponents }) => (
             <>
-                <DialogTitle variant="h3">Create New User</DialogTitle>
+                <DialogTitle variant="h3">Create New Item</DialogTitle>
                 <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {internalEditComponents}
                 </DialogContent>
@@ -148,7 +144,7 @@ export const Example = () => {
         ),
         renderEditRowDialogContent: ({ table, row, internalEditComponents }) => (
             <>
-                <DialogTitle variant="h3">Edit User</DialogTitle>
+                <DialogTitle variant="h3">Edit Item</DialogTitle>
                 <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                     {internalEditComponents}
                 </DialogContent>
@@ -173,7 +169,7 @@ export const Example = () => {
         ),
         renderTopToolbarCustomActions: ({ table }) => (
             <Button variant="contained" onClick={() => table.setCreatingRow(true)}>
-                Create New User
+                Create New Item
             </Button>
         ),
         state: {
